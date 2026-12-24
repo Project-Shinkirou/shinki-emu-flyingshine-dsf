@@ -116,6 +116,10 @@ shinki-emu-headless run --core dist/*.zip --game-dir <game> \
   in-game CONFIG persistence and return to the active page, extras/config/BGM
   screens, Ogg decode/mixing on the clocked null device, and Manager v2
   package loading through `shinki-emu-manager headless`.
+- Headless save/load evidence: `tests/headless/load-and-advance.json` (recorded
+  checkpoints in `tests/headless/load-and-advance.md`) advances CARNIVAL text,
+  saves slot 01, returns, loads slot 01 and confirms the restored page hash
+  matches the pre-save page before advancing to the next page.
 - Not validated: audible output on a physical device, Japanese original
   release data (only the GBK CARNIVAL sample is available locally), and manual
   round-trip save exchange with the original executable.

@@ -1,0 +1,620 @@
+[
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 1,
+  "tick": 5,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 2,
+  "tick": 6,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 3,
+  "tick": 8,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 4,
+  "tick": 30,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 5,
+  "tick": 31,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 6,
+  "tick": 33,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 7,
+  "tick": 70,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 8,
+  "tick": 71,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 9,
+  "tick": 73,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 10,
+  "tick": 100,
+  "event": {
+   "type": "checkpoint",
+   "id": "01-title"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 11,
+  "tick": 120,
+  "event": {
+   "type": "pointer_move",
+   "x": 3773,
+   "y": 54266
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 12,
+  "tick": 121,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 13,
+  "tick": 123,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 14,
+  "tick": 150,
+  "event": {
+   "type": "pointer_move",
+   "x": 3773,
+   "y": 54266
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 15,
+  "tick": 151,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 16,
+  "tick": 153,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 17,
+  "tick": 175,
+  "event": {
+   "type": "checkpoint",
+   "id": "02-page1"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 18,
+  "tick": 190,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 19,
+  "tick": 191,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 20,
+  "tick": 193,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 21,
+  "tick": 215,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 22,
+  "tick": 216,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 23,
+  "tick": 218,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 24,
+  "tick": 240,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 25,
+  "tick": 241,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 26,
+  "tick": 243,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 27,
+  "tick": 265,
+  "event": {
+   "type": "checkpoint",
+   "id": "03-page3"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 28,
+  "tick": 300,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 29,
+  "tick": 301,
+  "event": {
+   "type": "pointer_button",
+   "button": "secondary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 30,
+  "tick": 303,
+  "event": {
+   "type": "pointer_button",
+   "button": "secondary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 31,
+  "tick": 325,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 18380
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 32,
+  "tick": 326,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 33,
+  "tick": 328,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 34,
+  "tick": 345,
+  "event": {
+   "type": "checkpoint",
+   "id": "04-save-screen"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 35,
+  "tick": 365,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 5470
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 36,
+  "tick": 366,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 37,
+  "tick": 368,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 38,
+  "tick": 385,
+  "event": {
+   "type": "checkpoint",
+   "id": "05-saved"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 39,
+  "tick": 405,
+  "event": {
+   "type": "pointer_move",
+   "x": 59055,
+   "y": 54157
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 40,
+  "tick": 406,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 41,
+  "tick": 408,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 42,
+  "tick": 430,
+  "event": {
+   "type": "checkpoint",
+   "id": "06-after-save"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 43,
+  "tick": 455,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 44,
+  "tick": 456,
+  "event": {
+   "type": "pointer_button",
+   "button": "secondary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 45,
+  "tick": 458,
+  "event": {
+   "type": "pointer_button",
+   "button": "secondary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 46,
+  "tick": 480,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 23851
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 47,
+  "tick": 481,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 48,
+  "tick": 483,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 49,
+  "tick": 500,
+  "event": {
+   "type": "checkpoint",
+   "id": "07-load-screen"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 50,
+  "tick": 520,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 5470
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 51,
+  "tick": 521,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 52,
+  "tick": 523,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 53,
+  "tick": 555,
+  "event": {
+   "type": "checkpoint",
+   "id": "08-loaded"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 54,
+  "tick": 585,
+  "event": {
+   "type": "pointer_move",
+   "x": 32809,
+   "y": 32822
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 55,
+  "tick": 586,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "pressed"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 56,
+  "tick": 588,
+  "event": {
+   "type": "pointer_button",
+   "button": "primary",
+   "state": "released"
+  }
+ },
+ {
+  "schema": "roukaku.user_input_sequence.v1",
+  "session": "game",
+  "sequence": 57,
+  "tick": 620,
+  "event": {
+   "type": "checkpoint",
+   "id": "09-advanced"
+  }
+ }
+]
