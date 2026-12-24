@@ -1,0 +1,236 @@
+# ShinkiEMU Third-Party Notices
+
+本文件随 ShinkiEMU 一同分发。Rust 依赖的许可证清单由 cargo-about 生成，见 `licenses/rust-licenses.html`；vcpkg、Android Java、字体和其他运行资源的归因与许可声明随包附在 `licenses/`。各 fork 对应源码的公开地址和 Cargo.lock 固定提交见 `licenses/pinned-sources.txt`。
+
+## steamroom / steamroom-client 0.3.0
+
+- Upstream: <https://github.com/landaire/steamroom>; published crates pinned to `0.3.0`, by Lander Brandt.
+- License: MIT OR Apache-2.0. Manager uses this clean-room Steam protocol and depot downloader implementation, not DepotDownloader binaries or GPL code. Distribution must retain both crates' upstream license texts and the licenses of their resolved dependency closure.
+
+## Slint 1.18.1
+
+- Copyright © SixtyFPS GmbH.
+- Manager selects GPL-3.0-only for Slint 1.18.1. See `licenses/slint/GPL-3.0-only.txt` in the package.
+
+## Material Components for Slint 1.1.0
+
+- Upstream: <https://material.slint.dev/zip/material-1.1.0.zip>（SHA-256 `83c57b6f1b8799ddacd94b7e8b140f3f2112c36407b6df31883da0ba4e2dd425`），原样保存在 `Source/Manager/shinki-emu-manager-ui-slint/material-1.1.0/`，未作修改。
+- License: MIT。Copyright (c) 2026 SixtyFPS GmbH。完整文本见 `material-1.1.0/LICENSE.md`，运行包复制为 `licenses/slint-material/LICENSE.md`。
+
+## Material Symbols
+
+- Upstream: <https://github.com/google/material-design-icons>（`49d4db35df873165d6bd6ba09b063c7dafbac2f4`），`symbols/web/<name>/materialsymbolsrounded/<name>_24px.svg`，原样保存在 `Source/Manager/shinki-emu-manager-ui-slint/ui/icons/`。
+- License: Apache-2.0。上游 `LICENSE` 为 Apache License 2.0 原文，未填写单独的版权行；完整文本见 `ui/icons/LICENSE`，运行包复制为 `licenses/material-symbols/LICENSE`。
+
+## mlua 0.12.2
+
+- Upstream: <https://github.com/mlua-rs/mlua/tree/v0.12.2>，MIT；使用 Cargo.lock 固定的 crates.io 源码。
+- 上游通过浮点位模式比较实现精确数字分类，保留 IEEE 负零，不以 epsilon 将极小非零值转成 `0`；旧的 0.10.5 本地回补已删除。
+- Luau 不区分整数和同值的整值浮点字面量；数据编码保留数值，不保证保留原 TOML 数字字面量的类型拼写。
+- mlua 及其绑定的 Rust 许可证见 `licenses/rust-licenses.html`。
+
+- mlua-sys 0.13.0 使用官方上游修复 `ff96ed786295cae96f43ef1372bd22be0fbf7866`（MIT）：发布版仍只识别最大字节码版本 11，Luau 744 默认生成 13、支持到 14，会在 `Lua::new` 加载内置 require 时失败。该修复将识别上限同步为 14，Luau 编译器和 mlua 版本不降级。绑定使用上游仓库根目录的完整 MIT 许可。
+
+## Luau 744 / luau0-src 0.22.1
+
+- Upstream: <https://github.com/luau-lang/luau>，MIT；ShinkiEMU lockfile 固定 `luau0-src 0.22.1+luau744`。
+- `luau0-src` 的官方 `LICENSE` 同时保留 Aleksandr Orlenko、Roblox Corporation 和 Lua.org/PUC-Rio 的 MIT 条款，随 Rust 许可证清单提供。
+- cargo-about 按 Cargo 解析出的目标和功能生成 Rust 依赖的许可证清单；vcpkg `copyright`、Java/JAR 和字体等第三方声明单独附在包中。
+
+## aPLib 通用解码
+
+离线补丁库的有界 Rust aPLib 解码按 [apultra 的 expand.c](https://github.com/emmanuel-marty/apultra/blob/master/src/expand.c) token 协议改写，保留 Emmanuel Marty（2019）的 zlib 许可及修改归属，完整文本在 `Source/Tools/shinki-emu-patch/src/codecs.rs` 中。该通用算法不包含商业游戏资源、密钥或文件偏移；运行包须保留许可文本。
+
+```text
+Copyright (C) 2019 Emmanuel Marty
+
+This software is provided 'as-is', without any express or implied
+warranty. In no event will the authors be held liable for any damages
+arising from the use of this software.
+
+Permission is granted to anyone to use this software for any purpose,
+including commercial applications, and to alter it and redistribute it
+freely, subject to the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not
+   claim that you wrote the original software. If you use this software
+   in a product, an acknowledgment in the product documentation would be
+   appreciated but is not required.
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+3. This notice may not be removed or altered from any source distribution.
+```
+
+## CIRCUS 资源格式
+
+ADV32 核心的 CRX 图像、CRM/PCK 归档和 XPCM 音频读取参考了 [GARbro 的 CIRCUS 格式实现](https://github.com/morkt/GARbro/tree/b09ee4570ccb1daf6ac56710ee8934dc0b8baeb0/ArcFormats/Circus)。版权归 morkt（2015–2016），完整 MIT 许可随核心打包，见 [GARbro.txt](docs/licenses/shinki-emu-adv32/GARbro.txt)。原版游戏文件不属于核心源码或发布包。
+
+## Lucifen 资源格式
+
+Lucifen 的 LPK/ELG 读取参考 [GARbro](https://github.com/morkt/GARbro/tree/master/ArcFormats/Lucifen)，LPK 和 SOB 格式参考 [Lucifen-Tools](https://github.com/UBTL/Lucifen-Tools)。以下 MIT 声明适用于参考代码；商业游戏和翻译资源须由用户自行提供，不随核心或本地配方分发。
+
+```text
+Copyright (C) 2015-2017 by morkt
+Copyright (c) 2025 Uncle Bane
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+## ASS 字幕依赖
+
+`roukaku-subtitle` 使用 <https://github.com/libass/libass> 的 libass 0.17.5（ISC），原生依赖安装在独立 vcpkg 树中，使用 overlay triplet `x64-windows-static-md-dynbidi`（RoukakuEngine 的 `Engine/Source/Runtime/roukaku-subtitle/triplets/`）：libass、FreeType、HarfBuzz、Brotli、bzip2、libpng、zlib 静态链接，只有 FriBidi 构建为 DLL。RFVP 原生源码的 manifest 与独立 lockfile 固定共享实现 `Project-Shinkirou/RoukakuEngine`；Kira 另行固定。打包时显式指定该实际安装的 `share/`，逐字保留以下 `copyright` 文件到 `licenses/subtitle/<port>/copyright`：
+
+- libass（ISC）、FreeType（本产品选择 FreeType License）、HarfBuzz（Old MIT 及其附带条款）；
+- FriBidi（LGPL-2.1）、Brotli（MIT）、bzip2、libpng、zlib。
+
+本产品使用 FreeType Project（<https://freetype.org/>）的软件，保留其完整许可与归因。闭包包含 FreeType 启用的 Brotli/bzip2/PNG/zlib，不能只附 libass 自身的许可。没有复制 DLL 的静态依赖仍须保留条款。
+
+FriBidi 以 `fribidi-0.dll` 动态链接，随使用字幕的 FVP 与 Musica 核心放在各自核心目录（`cores/<stem>/`），用户可替换为自行构建的兼容 DLL。两个核心目录中的同名 DLL 在进程内只加载一份，因此同一 Release 的核心来自同一次 vcpkg 构建。随包保留 `licenses/subtitle/fribidi/copyright` 中的 LGPL-2.1 条款。
+
+## ShinkiEMU C ABI v3
+
+外部核心使用 [`Project-Shinkirou/ShinkiEMU`](https://github.com/Project-Shinkirou/ShinkiEMU) 的 `shinki-emu-abi`（C ABI v3，源码位于 `Source/FamilyApi/shinki-emu-abi`）。产品工作区通过 `[patch]` 将 Rust 适配层的 ABI 依赖统一到这份源码。独立核心通过 `Source/Cores/` 入口构建，fork 的确切提交见 `Cargo.lock` 和包内 `licenses/pinned-sources.txt`。Android 上 Impacto 由独立核心 ZIP 分发，不链接进 Manager APK；两套 KiriKiri 核心的 Java 宿主随 APK 分发，原生核心另行安装。
+
+外部核心适配代码保留在各 fork，主仓不保留第二份适配源码。所有 fork 只保留 `shinki` 分支（同时是默认分支），Apple 扩展提交也在该分支上，精确来源见构建清单。plugin ID 等于上游仓库名，适配包命名为 `shinki-emu-<上游仓库名>`。
+
+### rust-flash-lso
+
+- 上游：<https://github.com/ruffle-rs/rust-flash-lso>，固定基线 `61b717248aae853a4f5d8a103eba704268d286c8`，MIT 许可，原作者 CUB3D 及上游贡献者。
+- The pinned Ethornell producer uses this upstream revision directly.
+
+## ReMinori
+
+- 上游：<https://github.com/luoyily/ReMinori>，基线 `79b00990324404bfbd496e7fa76c690cf040f744`；作者 luoyily 及上游贡献者，许可为 GNU Affero General Public License version 3。
+- 适配 fork：<https://github.com/Project-Shinkirou/ReMinori/tree/shinki-save-policy>，固定 `f0508bd37c8e74dfb38880d33348c0b133facd11`；适配包为 `crates/shinki`，plugin ID 保留 `ReMinori` 大小写，family ID 为 `musica`，不替代自有 Musica 核心或复用其执行器。
+- 适配保留原 VM、GPU renderer、CPAL mixer、Media Foundation 视频、游戏 UI 和存档；新增生产 C ABI v3、固定三槽 CPU lease、独立保存位置、keys.v2 归档参数、严格 CP932/GBK 脚本读取、原生 UTF-8 port 保存及多声道设备接线。修改归属与代表流程见 fork 根 `README.md`。
+- 本地核心包附原样 `LICENSE` 和修改说明。公开 fork 的锁定提交见 `licenses/pinned-sources.txt`。AGPL 对应源码及组合分发义务须在公开二进制发布前核验；本次仅交付本地验证产物，不把加入主仓等同于更改 RoukakuEngine 或其他核心的许可。商业资源、私有 profile 与测试存档不进入源码或包。
+
+## impacto
+
+- 上游：<https://github.com/CommitteeOfZero/impacto>，revision `914fae7cbb9583f8aa231569a03aab27d8c042f8`；整体 ISC，各原组件沿用其独立许可。
+- 适配 fork：<https://github.com/Project-Shinkirou/impacto/tree/shinki-android-ports>，确切提交见 `Cargo.lock`。通用原生基线 `f12b4b799f1024eaca9a4e48e0371c2f3835576e` 独立修复 DDS 并行读取与电影音频释放；其上的 Shinki 适配保留原 SC3、OpenGL、OpenAL、FFmpeg、游戏 UI 和原生资源读取。
+- 薄嵌入层在 `src/shinki`，固定 C ABI v3 头在 `vendor/shinki-emu-abi/include/shinki_emu.h`，来源为 ShinkiEMU 的 `Source/FamilyApi/shinki-emu-abi`，原样保留并附 MIT OR Apache-2.0 许可。DDS 文件继续保留 OpenImageIO 的 BSD-3-Clause 归属，Steam 字库仅在运行时读取游戏自己的两个原生 DDS。
+- 核心包附 `LICENSE`、`THIRDPARTY.md`、`README.md`、Noto CJK 字库许可和实际 vcpkg 依赖的 copyright。Android 的许可和原生库随各 ABI 的核心 ZIP 分发，不再随 Manager APK 分发。FFmpeg、OpenAL Soft、FriBidi 等组件保留原分发义务；公开二进制发布前须核验对应源码及许可闭包。
+- 本轮保持开源依赖，不复制、加载或分发 Bink DLL。CHAOS;CHILD 验收已按用户要求跳过，既有系统数据错误页诊断不能算可玩通过；商业素材、私有映射与试验存档不进入源码或包。
+
+## Ren'Py
+
+- 上游 Ren’Py 稳定版 `8.5.3.26051504` 的基线是 <https://github.com/renpy/renpy/tree/39895c1e017f0b36ffea2447d97eccd69d76ee1c>；适配层在 fork 的 `shinki/`，确切提交见随包的 `licenses/pinned-sources.txt`。
+- 执行、Screen Language、ATL、GL2、音视频及存档沿用官方实现。桌面使用官方 SDK 的运行库，单独重编必要的 display 模块；Android 从固定上游配方构建同 ABI 的运行库，链接到独立核心。SDK 与源码输入的版本和校验和见 fork 的 `shinki/sdk.json`。
+- 适配与共享 C ABI 的 MIT 许可见 fork 的 `shinki/LICENSE`。Ren’Py 及依赖保留各自的 MIT、Zlib、BSD、Python、LGPL 等许可。公开分发独立 Ren’Py 核心或内嵌 Ren’Py 的 Android APK 前，必须提供确切的对应源码，并验证接收者能重链接修改过的 LGPL 组件；详见 [Ren’Py 源码与重链接说明](docs/licenses/renpy/README.md)。打包工具不提供源码 ZIP。
+- 包内不含 Steam、Cubism、Bink、nvdrs 或微软 D3DCompiler 再发行 DLL；ANGLE 如需 D3DCompiler，使用 Windows 系统组件。商业资源、存档及验证画面不进入源码或核心包。
+
+## 离线补丁数据原语
+
+- Pickle 数据编解码复用 `serde-pickle 1.2.0`（MIT OR Apache-2.0），借用式安全前置使用 `repugnant-pickle 0.0.1`（Apache-2.0）及 `nom 7.1.3`（MIT）；来源分别为 <https://crates.io/crates/serde-pickle>、<https://crates.io/crates/repugnant-pickle>、<https://crates.io/crates/nom>。`repugnant-pickle` 关闭默认 feature，不引入其可选 ZIP/Torch 处理。
+- 这些库只处理有界数据，不执行 Python 对象；RPA 索引列交换位于 MIT OR Apache-2.0 的 Luau recipe，原生 Ren'Py reader 保持官方格式。归档指纹只用于确定支持的输入版本，不包含商业 payload 或私有 key。
+
+## rfvp derivative used by shinki-emu-rfvp
+
+- Upstream: <https://github.com/xmoezzz/rfvp>
+- Upstream version: `0.7.0`, revision `99435f22e94eaec27c0c1b9f22cc2a6b1910d7d1`
+- Native adaptation fork: <https://github.com/Project-Shinkirou/rfvp>
+- Native adapter: `crates/shinki-emu-rfvp`; the exact adapter commit is in `Cargo.lock` and the package's `licenses/pinned-sources.txt`.
+- 适配保留原生生命周期、字幕和 C ABI v3 接入。与 Manager、Siglus 统一使用 wgpu 30；静态注册不导出重复查询或 WMV C ABI 符号。字幕依赖以同一份 `Cargo.lock` 为准。
+- License: Mozilla Public License 2.0.
+- Derivative source: <https://github.com/Project-Shinkirou/rfvp>
+- Shinki adapter source: fork 内 `crates/shinki-emu-rfvp/`
+- 统一 C ABI 直接使用原生 App、VM、renderer、设备音频与保存。CPU lease 交付与类型化渲染尺寸（C ABI v3 `render_extent`）位于核心薄嵌入层；主仓不实现 Hosted Tick、Host PCM 或另一套游戏执行。当前原生 typed 配置支持按原 HCB 偏移索引的 UTF-8 翻译表及 movie/BGM ASS 映射，字幕使用显式字体和原媒体时钟绘入场景，沿暂停、结束、seek/读档与尺寸变化更新。
+
+发布时提供与二进制对应的 MPL-2.0 covered source、修改说明和完整许可证，可随包分发源码或提供有效的 source offer。
+
+固定版本见 `Cargo.lock`。文件级变化与覆盖范围见随核心分发的 fork `crates/shinki-emu-rfvp/MODIFICATIONS.md` 和 `THIRD_PARTY_NOTICES.md`。原生字体构造沿用上游四个字体文件，由 [`xmoezzz/rfvp@f60d8660`](https://github.com/xmoezzz/rfvp/commit/f60d8660d800fe16a4da485ef50e010e7b1ec2e5) 引入。字体不属于代码的 MPL-2.0 授权。公开分发前按实际交付的核心与内含该核心的宿主核对上游授权的适用范围及随包声明；本说明不授予新的字体许可。
+
+## KrKr native development bundle
+
+- Upstream: <https://github.com/fenghengzhi/kirikiroid2-web>
+- Fixed upstream revision: `7105b50822097d11b7b1f5894bf541509fd51350`。
+- 固定 fork revision：[`e681590a1075cb4be4e9d41d99cffc2cdba01bc3`](https://github.com/Project-Shinkirou/kirikiroid2-web/commit/e681590a1075cb4be4e9d41d99cffc2cdba01bc3)，发布分支 `shinki`；它是上游基线 `7105b508` 上的单个适配提交，包含 `shinki/` 适配（C++ 在 `shinki/native`）、`KRKR2_SHINKI_EMU` CMake 选项与 WindowEx overlay owner 初始化修复。此前的 `2532a699b260488db32b32739f9648858c00a9a4` 仅作历史记录。
+- 完整 fork 保留独立的 Windows 构建、可重入生命周期、游戏路径缓存与 WindowEx overlay owner 初始化修复。C++ 嵌入适配直接导出统一 ABI，删除 child/IPC，沿用原生 XP3/PSB/KBAD 与字体路径。Release 的实际游戏流程仍由用户人工验收。
+- 运行包保留完整核心的实际 `LICENSE`、fork 的 `shinki/README.md` 适配说明、layerExImage 与 DroidSansFallback 许可及构建依赖的 copyright 文件；没有独立许可文本的文件不补造许可证。根许可包含多个组件的实际条款，不用上游 README 的 MIT 概述替代。
+- FFmpeg 3.3.9（LGPL-2.1）改为动态链接：适配提交让 libbpg 经公开的 `avcodec_find_decoder_by_name("hevc")` 取得 HEVC 解码器，取代私有符号 `ff_hevc_decoder`，并删除 Windows port 的静态限制。`avcodec-57.dll` 等 FFmpeg DLL 随 KrKr 核心放在其核心目录，可由用户替换。随包保留 LGPL-2.1 条款；使用的 port 配方位于锁定 fork 的 `vcpkg/ports/ffmpeg`。
+- 包根的 VC runtime 与 KrKr 核心目录内的 OpenMP runtime（`vcomp140.dll`）取自 MSVC redist。
+
+## Noto 字体
+
+Musica 编译期嵌入 Noto Sans JP 与 Noto Sans SC，使用 SIL Open Font License 1.1。字体通过仓库 Git LFS 提供，运行包在 `licenses/noto/OFL.txt` 保留相应许可；它们不替代 FVP 请求的原生系统字体。
+
+## Musica key.toml 解析
+
+`toml 1.1.3+spec-1.1.0` 来源为 <https://github.com/toml-rs/toml>，许可为 MIT OR Apache-2.0；`winnow 1.0.4` 来源为 <https://github.com/winnow-rs/winnow>，许可为 MIT。具体解析、序列化与关联 crate 版本固定于 ShinkiEMU lockfile；各项许可文本见 `licenses/rust-licenses.html`。
+
+## 异步 GIF 封面
+
+封面缩略图使用 `image` 的 GIF 解码支持：[`gif 0.14.2`](https://crates.io/crates/gif/0.14.2) 与 [`weezl 0.1.12`](https://crates.io/crates/weezl/0.1.12) 为 MIT OR Apache-2.0，关联的 [`color_quant 1.1.0`](https://crates.io/crates/color_quant/1.1.0) 为 MIT。各项许可文本见 `licenses/rust-licenses.html`。
+
+## WMV decoder
+
+FVP 使用完整 RFVP fork 中的原生 `crates/na_wmv_player` 及原 Movie 路径处理 ASF/WMV/WMA，不再直接依赖主仓 `Source/Families/na_wmv_player`。原生 decoder 清单没有独立 license 字段，须保留完整 fork 许可与来源，并在分发前核实实际覆盖范围，不能从 FFmpeg 算法名称推断额外授权。主仓旧独立 decoder/工具的来源和许可不明问题仍保留在其 `THIRD_PARTY_NOTICES.md`，不能混称为当前 FVP 的直接依赖。打包复制 fork 内 `crates/shinki-emu-rfvp/` 的说明与完整 RFVP 许可，不再附加旧 decoder 的错误归因。
+
+## Anime4K
+
+- Upstream: <https://github.com/bloc97/Anime4K>
+- Fixed revision: `7684e9586f8dcc738af08a1cdceb024cc184f426`
+- Copyright © 2019–2021 bloc97.
+- License: MIT.
+- 内置 Restore CNN S 与 Upscale CNN x2 S 从该版本的 GLSL shader 独立移植，随 shader 保留完整 MIT 许可证。Magpie format 4 的兼容解析与内建函数独立实现，不包含 Magpie GPL 实现代码。
+- 已按固定版本的 [Restore](https://github.com/bloc97/Anime4K/blob/7684e9586f8dcc738af08a1cdceb024cc184f426/glsl/Restore/Anime4K_Restore_CNN_S.glsl) / [Upscale](https://github.com/bloc97/Anime4K/blob/7684e9586f8dcc738af08a1cdceb024cc184f426/glsl/Upscale/Anime4K_Upscale_CNN_x2_S.glsl) 修正移植中的 8×8 调度覆盖、正负激活、Restore 最后一层输入和放大残差采样坐标；权重不变，完整游戏帧保持不透明 alpha。硬件像素回归与独立 CPU 参考比较链式和单独两种效果，覆盖非整组尺寸与图像边缘。
+
+## Original Anime4K v4.0.1
+
+- Upstream release: <https://github.com/bloc97/Anime4K/releases/tag/v4.0.1>, commit `4029bf701ecaa15f163cdc49cffe5501c1acf410`.
+- Copyright © 2019–2021 bloc97. License: [MIT](Assets/Effects/Anime4KOriginal/LICENSE).
+- Original GLSL, checksums, reproducible WGSL conversion and reference instructions: [Assets/Effects/Anime4KOriginal](Assets/Effects/Anime4KOriginal/README.md). This backend is separate from the legacy format-4 effects above.
+
+## DirectX Shader Compiler
+
+- Upstream: <https://github.com/microsoft/DirectXShaderCompiler>
+- Fixed version: `1.9.2609`.
+- 应用的 HLSL 编译路径使用固定版本 DXC；分发编译器时一并保留官方发行包中的许可证和第三方说明。
+
+## 原生音频依赖
+
+- CPAL 0.18.2：<https://github.com/RustAudio/cpal/releases/tag/v0.18.2>，Apache-2.0，Musica 的原生设备 owner 使用该版本；Manager 不再拥有核心 PCM 输出。
+- CPAL 0.15.3：RFVP、Siglus、Ethornell、ReMinori 与 Artemis 的可选旧版桥使用 [crates.io 版本](https://crates.io/crates/cpal/0.15.3)，采用 Apache-2.0。Lucifen 与 Artemis 独立适配器使用 crates.io CPAL 0.18.2。
+- 自有 Musica 使用 crates.io Kira 0.12.5，关闭默认 backend，由 SDK 的 CPU mixer 和 CPAL owner 输出。外部核心各自的精确依赖以 `Cargo.lock` 和各 fork 的 gitlink 为准。Siglus 使用 crates.io Kira 0.9.6，许可文本随包保留。Sena 使用上游自带的 Kira 0.12.1。
+
+## 其他原生核心
+
+- Siglus：固定 [`Project-Shinkirou/siglus_rs@575075a`](https://github.com/Project-Shinkirou/siglus_rs/tree/575075a678a17d4e21ac81c24adbef124ab2027e)。核心独立动态加载；iOS Framework 随 Manager 一起签名分发。保留 fork 的 MPL-2.0、Kira 的 MIT/Apache-2.0 和 Noto Sans SC 的 SIL OFL 1.1。静态链接的 `na_mpeg2_decoder`、`wmv-decoder` 标注 MPL-2.0 AND LGPL-2.1-or-later，Theora 解码器还带有 BSD/Xiph 声明。再分发前核对实际链接项的声明、对应源码和重链接材料。旧包的源码和目录条目不覆盖本版。
+- Artemis：来源以 `Cargo.lock` 中的 `Project-Shinkirou/art3m1s-core` 提交为准，适配包为 `crates/shinki-emu-art3m1s-core`。MPL-2.0，保留 Artemis Lua 兼容层、Vulkan/FFmpeg；许可和修改说明见 fork 的 `LICENSE`、`crates/pf8/LICENSE` 和 `crates/shinki-emu-art3m1s-core/MODIFICATIONS.md`。`extra_archive` 仅加载明确指定的额外 PFS，保留基包及原覆盖顺序。
+- Sena：上游 <https://github.com/xmoezzz/sena-rs>；适配层固定 [`Project-Shinkirou/sena-rs@c4c4114`](https://github.com/Project-Shinkirou/sena-rs/tree/c4c4114ae200139d477b7f3180440b3895dc04d9)。核心只读验证原生 `Sv20` 启动资源，不靠作品名或 EXE 标记。MPL-2.0 全文见 fork 的 `LICENSE-MPL-2.0`；嵌入的 MS PGothic 另见 `docs/licenses/sena-rs/MS-PGothic.txt`，该声明不授予应用再分发权。探测通过不意味着所有 SoftPAL 作品均可运行。
+- Ethornell：上游 <https://github.com/xmoezzz/ethornell-rs>，workspace manifest 声明 `MPL-2.0`；fork 根目录补充许可全文 `LICENSE-MPL-2.0`，核心包附该全文与 `MODIFICATIONS.md`。固定来源 [`Project-Shinkirou/ethornell-rs@ee0898860ada086abaca1cac82a05430bb601ab7`](https://github.com/Project-Shinkirou/ethornell-rs/commit/ee0898860ada086abaca1cac82a05430bb601ab7)，分支 `shinki-upstream-3ee43dab`，适配包 `crates/shinki-emu-ethornell-rs`。当前原生能力包括仅作用于显示文本的 GBK 解码选择和每 runtime 显式字体，不代表未知补丁 handler、字体注册或资源优先级已经闭合。源码版本由 `Cargo.toml` 和 `Cargo.lock` 锁定。
+
+## cmvs-rs external CMVS/CVNS adapter
+
+- Upstream: <https://github.com/Shizuku-in/cmvs-rs>, base `b9fed68ba05f80444338331bb3999f14c8f4f976` (`main`).
+- Fork: <https://github.com/Project-Shinkirou/cmvs-rs>, branch `shinki`, pin `ac721405102574f3298ab5e64c8b20928dcc81d5`, release sequence 1. The fork backports akitaSummer’s upstream Amatsutsumi v1.03 registration and publishes complete opaque frames through ABI v3.
+- Copyright (c) 2026 gkouen. License: MIT OR Apache-2.0. The upstream `THIRD_PARTY_NOTICES.txt` separately retains the MIT notice for X'moe's CMVS format implementations and lists native/audio/font/video dependencies under their original terms.
+- Adapter: `crates/shinki-emu-cmvs-rs`, using upstream VM, CPU/font/movie rendering, native audio and save/config behavior. The existing `shinki.emu.cmvs` implementation is unchanged and remains a separate core.
+- `LICENSE-MIT`, `LICENSE-APACHE`, `THIRD_PARTY_NOTICES.txt` and `MODIFICATIONS.md` are declared in both the adapter build manifest and `build/cores.toml`. The public source at the exact locked fork commit is listed in `licenses/pinned-sources.txt`. User-provided fonts and commercial game data are not included.
+
+## KrKr2 独立核心
+
+- 上游：<https://github.com/2468785842/krkr2>，基线 `dca7264572a63e753c1b07ca7053513d1751ce70`；组织 fork 为 <https://github.com/Project-Shinkirou/krkr2/tree/shinki>，精确适配 revision 见 `build/cores.toml`。
+- 核心 ID 为 `krkr2`，与 `kirikiroid2-web` 并存。使用该上游自己的模块化 C++ VM、渲染、Oboe/OpenAL 混音和存档路径，不链接另一个核心。适配层移植了组织 kirikiroid2-web fork 的 MIT OR Apache-2.0 会话 owner、C ABI 和静态符号隔离代码，来源与修改范围见 fork 的 `MODIFICATIONS.md`。
+- 保留上游 `LICENSE` 中的 KiriKiri BSD 风格条款及全部所含组件条款；`LicenseRef-KiriKiri2` 不将整个依赖闭包重新许可为 BSD。运行资源、Cocos Java 代码和 vcpkg 依赖 copyright 文件由实际构建清单随包保留。公开 fork 的锁定提交包含适配修改，见 `licenses/pinned-sources.txt`。
+
+## repugnant-pickle 0.0.1 / 32-bit hosts
+
+The browser patch worker uses the Apache-2.0 opcode definitions and parser from [repugnant-pickle 0.0.1](https://crates.io/crates/repugnant-pickle/0.0.1), source revision `5df5dc587093d472ffac847f352dcd1c42493d0c`. The ShinkiEMU adaptation uses a relative module path and rejects lengths outside the 32-bit range before invoking nom. The sources and Apache License are in `Source/Tools/shinki-emu-patch/vendor/repugnant-pickle`.

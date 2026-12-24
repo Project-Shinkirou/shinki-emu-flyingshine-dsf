@@ -1,0 +1,23 @@
+[package]
+name = "shinki-emu-core-flyingshine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "GPL-3.0-only"
+publish = false
+
+[lib]
+name = "shinki_emu_flyingshine"
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+shinki-emu-abi = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922" }
+shinki-emu-sdk = { git = "https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit", rev = "e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922", features = ["runtime", "audio", "video"] }
+roukaku-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "4dcf89ad63e3fe5d851d56c9e072863fefc8def4" }
+roukaku-text = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "4dcf89ad63e3fe5d851d56c9e072863fefc8def4" }
+roukaku-media-core = { git = "https://github.com/Project-Shinkirou/RoukakuEngine", rev = "4dcf89ad63e3fe5d851d56c9e072863fefc8def4" }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+encoding_rs = "0.8.42"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
