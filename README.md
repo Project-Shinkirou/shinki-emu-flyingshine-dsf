@@ -46,9 +46,10 @@ CG/voice/BGM indices and menu state are read from the release files.
   In-game SAVE, LOAD and CONFIG keep the active text page and return to it.
 - **Saves**: JSON slots under `<game>/.shinki/flyingshine/saveNNN.json`
   store VM position, call stack, variables, layers, backdrop, text,
-  text-window style, wait kind and BGM. Slots are mirrored to original
-  `playerNNN.dat` files using the original record and runtime-state layout;
-  `player101.dat` is the quick slot. Native saves are imported when newer than
+  text-window style, wait kind and BGM. Slots 1–100 are mirrored to original
+  `player001.dat`–`player100.dat`, the quick slot is `player101.dat`, and the
+  original auto-save `player000.dat` is eligible for quick/latest load.
+  Native saves are imported when newer than
   the JSON mirror, recovering variables, call stack/PC, route branch from the
   script stack, layer names/positions, window style and the current text page.
   `global.dat` and `omake.dat` flags are imported at startup and written back

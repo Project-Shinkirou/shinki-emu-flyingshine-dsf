@@ -797,10 +797,10 @@ impl Runtime {
     }
 
     fn native_save_path(&self, slot: usize) -> PathBuf {
-        if slot == 100 {
-            self.data.game_dir.join("player101.dat")
-        } else {
-            self.data.game_dir.join(format!("player{slot:03}.dat"))
+        match slot {
+            0..=99 => self.data.game_dir.join(format!("player{:03}.dat", slot + 1)),
+            100 => self.data.game_dir.join("player101.dat"),
+            _ => self.data.game_dir.join("player000.dat"),
         }
     }
 
@@ -2588,7 +2588,7 @@ impl Runtime {
 
     fn latest_save_slot(&self) -> Option<usize> {
         let mut best: Option<(u64, usize)> = None;
-        for slot in 0..=100 {
+        for slot in 0..=101 {
             let mut time: Option<u64> = None;
             for path in [self.save_path(slot), self.native_save_path(slot)] {
                 if let Some(t) = native_save::file_mtime(&path) {
