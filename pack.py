@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
@@ -15,7 +16,7 @@ LIBRARY = "shinki_emu_flyingshine.dll"
 PLUGIN = "shinki.emu.flyingshine-dsf"
 VERSION = "0.1.0"
 ABI = "shinki.emu.native.c.v4"
-OUT = ROOT / "dist" / f"shinki-emu-flyingshine-{VERSION}-{TARGET}.zip"
+OUT = ROOT / "dist" / f"shinki-emu-core-{PLUGIN.replace('.', '-')}-{VERSION}-windows-x86_64.zip"
 
 
 def digest(path: Path) -> str:
@@ -25,6 +26,18 @@ def digest(path: Path) -> str:
             h.update(chunk)
     return h.hexdigest()
 
+def git_commit() -> str:
+    commit = subprocess.check_output(
+        ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True
+    ).strip()
+    if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+        raise SystemExit("git HEAD is not a 40-character lowercase commit")
+    dirty = subprocess.check_output(
+        ["git", "-C", str(ROOT), "status", "--porcelain"], text=True
+    ).strip()
+    if dirty:
+        raise SystemExit("refusing to build a local package from a dirty checkout")
+    return commit
 
 def main() -> None:
     binary = ROOT / "target" / "release" / LIBRARY
@@ -44,10 +57,7 @@ def main() -> None:
         shutil.copy2(binary, stage / LIBRARY)
         files.append(Path(LIBRARY))
 
-        commit_path = ROOT / "source-commit.txt"
-        commit = commit_path.read_text("ascii").strip()
-        if len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
-            raise SystemExit("source-commit.txt must contain 40 lowercase hex characters")
+        commit = git_commit()
         (stage / "source-commit.txt").write_text(commit, encoding="ascii")
         files.append(Path("source-commit.txt"))
 

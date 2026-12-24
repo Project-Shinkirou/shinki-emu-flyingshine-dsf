@@ -1,4 +1,4 @@
-# shinki-emu-flyingshine
+# shinki-emu-flyingshine-dsf
 
 ShinkiEMU ABI v4 core for the FlyingShine DSF engine (`PackOnly` / `PackPlus`
 `.pd` containers with textual `.dsf` scripts). The implementation is driven by
@@ -55,7 +55,7 @@ CG/voice/BGM indices and menu state are read from the release files.
   `global.dat` and `omake.dat` flags are imported at startup and written back
   alongside `profile.json`, preserving unrelated existing records.
 
-## Build and use
+## Build and release
 
 ```sh
 cargo build --release
@@ -65,14 +65,19 @@ The artifact is `target/release/shinki_emu_flyingshine.dll` on Windows.
 It targets ShinkiEMU ABI v4 (`shinki.emu.native.c.v4`, CoreKit
 `e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922`).
 
-Build a self-describing v2 package:
+Build a local v2 package from a clean Git checkout:
 
 ```sh
 python pack.py
 ```
 
-Import the resulting `dist/shinki-emu-flyingshine-0.1.0-x86_64-pc-windows-msvc.zip`
-in Manager, or run it directly:
+The local package is `dist/shinki-emu-core-shinki-emu-flyingshine-dsf-0.1.0-windows-x86_64.zip`
+and records the current `HEAD` in `source-commit.txt`.
+
+Official releases use CoreKit tag CI (`.github/workflows/ci.yml` and
+`.shinki/core-ci.py`): pushing a SemVer tag such as `0.1.0` runs the tests,
+builds and stages the Windows x64 package, and publishes the verified ZIP to
+the owner repository release. Import the ZIP in Manager, or run it directly:
 
 ```sh
 shinki-emu-headless run --core dist/*.zip --game-dir <game> \
@@ -128,6 +133,4 @@ shinki-emu-headless run --core dist/*.zip --game-dir <game> \
   both are generic and do not name this core. The v2 ZIP was verified through
   `shinki-emu-manager headless` with game recognition, package validation and
   clocked `nullaudiodevice`.
-- `source-commit.txt` in the local pre-release package is a format-valid
-  placeholder until the repository has a release commit; replace it with the
-  real commit before publishing.
+

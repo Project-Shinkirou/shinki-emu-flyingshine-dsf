@@ -26,13 +26,13 @@ static TEXT_SCENE: LazyLock<Option<Mutex<TextScene>>> = LazyLock::new(|| {
         license_id: "OFL-1.1".into(),
         subset: None,
         coverage: roukaku_text::font_unicode_coverage(FONT_BYTES, 0).ok()?,
-        targets: vec!["shinki-emu-flyingshine".into()],
+        targets: vec!["shinki-emu-flyingshine-dsf".into()],
         profiles: vec!["flyingshine-dsf".into()],
         bytes: FONT_BYTES.to_vec(),
     };
     let provider = CosmicTextLayoutProvider::new(
         FontBindingContext {
-            target: "shinki-emu-flyingshine".into(),
+            target: "shinki-emu-flyingshine-dsf".into(),
             profile: "flyingshine-dsf".into(),
             default_locale: "zh-Hans".into(),
         },

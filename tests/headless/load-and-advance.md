@@ -6,7 +6,7 @@ Command:
 
 ```sh
 shinki-emu-headless run \
-  --core dist/shinki-emu-flyingshine-0.1.0-x86_64-pc-windows-msvc.zip \
+  --core dist/shinki-emu-core-shinki-emu-flyingshine-dsf-0.1.0-windows-x86_64.zip \
   --game-dir E:/Games/CARNIVAL \
   --audio-device nullaudiodevice \
   --frames 650 \

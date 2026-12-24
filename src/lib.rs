@@ -26,6 +26,10 @@ const PLUGIN_ID: abi::Bytes = abi::Bytes::from_static(b"shinki.emu.flyingshine-d
 const FAMILY_ID: abi::Bytes = abi::Bytes::from_static(b"flyingshine-dsf");
 const FAMILY_NAME: abi::Bytes = abi::Bytes::from_static(b"FlyingShine DSF");
 const FORMATS: [abi::Bytes; 1] = [FAMILY_ID];
+const VERSION: &str = match option_env!("SHINKI_EMU_PRODUCT_VERSION") {
+    Some(version) => version,
+    None => env!("CARGO_PKG_VERSION"),
+};
 
 const CONFIGS: [abi::Bytes; 3] = [
     abi::Bytes::from_static(b"auto"),
@@ -120,7 +124,7 @@ unsafe extern "C" fn describe(output: *mut abi::Descriptor, error: *mut abi::Err
             header: abi::Header::of::<abi::Descriptor>(),
             family_id: FAMILY_ID,
             plugin_id: PLUGIN_ID,
-            version: abi::Bytes::from_static(env!("CARGO_PKG_VERSION").as_bytes()),
+            version: abi::Bytes::from_static(VERSION.as_bytes()),
             behavior: Some(abi::behaviors!(abi::CAP_CPU_SURFACE => 1)),
             formats: FORMATS.as_ptr(),
             format_count: FORMATS.len(),
