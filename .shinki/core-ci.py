@@ -9,7 +9,14 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-TARGETS = {"x86_64-pc-windows-msvc"}
+TARGETS = {
+    "standalone": {
+        "x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu",
+        "aarch64-apple-darwin", "x86_64-apple-darwin",
+        "aarch64-linux-android", "x86_64-linux-android",
+    },
+    "signed-input": {"aarch64-apple-ios", "aarch64-unknown-linux-ohos"},
+}
 
 
 def msvc_redist() -> Path | None:
@@ -46,10 +53,10 @@ def msvc_redist() -> Path | None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True)
-    parser.add_argument("--mode", required=True, choices=("standalone",))
+    parser.add_argument("--mode", required=True, choices=TARGETS)
     parser.add_argument("--out", required=True, type=Path)
     args = parser.parse_args()
-    if args.target not in TARGETS:
+    if args.target not in TARGETS[args.mode]:
         parser.error(f"unsupported target: {args.target}")
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -59,12 +66,15 @@ def main() -> int:
         if github_env := os.environ.get("GITHUB_ENV"):
             with Path(github_env).open("a", encoding="utf-8") as output:
                 output.write(f"VCToolsRedistDir={redist}\n")
-    subprocess.run(
-        ["cargo", "test", "--locked", "--lib", "--target", args.target],
-        cwd=ROOT,
-        env=env,
-        check=True,
-    )
+    # Never try to execute cross-built tests on the build host.
+    host = subprocess.check_output(["rustc", "-vV"], text=True, env=env)
+    if f"host: {args.target}" in host.splitlines():
+        subprocess.run(
+            ["cargo", "test", "--locked", "--lib", "--target", args.target],
+            cwd=ROOT,
+            env=env,
+            check=True,
+        )
     with (out / "cargo.jsonl").open("wb") as log:
         subprocess.run(
             [

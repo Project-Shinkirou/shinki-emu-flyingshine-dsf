@@ -1,6 +1,11 @@
 use std::{env, fs, path::PathBuf};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // Limit the linker argument to this cdylib, preserving CoreKit's SDK flags.
+    if env::var("TARGET")? == "aarch64-apple-ios" {
+        let plugin = "shinki.emu.flyingshine-dsf";
+        println!("cargo:rustc-cdylib-link-arg=-Wl,-install_name,@rpath/{plugin}.framework/{plugin}");
+    }
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR")?).canonicalize()?;
     let mut licenses = Vec::new();
     for (source, dest) in [

@@ -24,6 +24,7 @@ use vm::{CanvasShared, InputEvent, InputState};
 
 const PLUGIN_ID: abi::Bytes = abi::Bytes::from_static(b"shinki.emu.flyingshine-dsf");
 const FAMILY_ID: abi::Bytes = abi::Bytes::from_static(b"flyingshine-dsf");
+const DISPLAY_NAME: &str = "Shinki FlyingShine DSF";
 const FAMILY_NAME: abi::Bytes = abi::Bytes::from_static(b"FlyingShine DSF");
 const FORMATS: [abi::Bytes; 1] = [FAMILY_ID];
 const VERSION: &str = match option_env!("SHINKI_EMU_PRODUCT_VERSION") {
@@ -130,7 +131,7 @@ unsafe extern "C" fn describe(output: *mut abi::Descriptor, error: *mut abi::Err
             format_count: FORMATS.len(),
             configuration: CONFIGURATION.as_ptr(),
             configuration_count: CONFIGURATION.len(),
-            display_name: abi::Bytes::from_static(b"FlyingShine DSF"),
+            display_name: abi::Bytes::from_static(DISPLAY_NAME.as_bytes()),
             family_name: FAMILY_NAME,
             render: abi::RenderExtentSupport::default(),
         };
@@ -613,3 +614,10 @@ pub unsafe extern "C" fn shinki_emu_query(
 // Keep AtomicU64 import used on all targets where lease bookkeeping changes.
 #[allow(dead_code)]
 fn _touch(_: AtomicU64) {}
+
+#[test]
+fn published_core_name_matches_the_abi() {
+    let runtime: serde_json::Value =
+        serde_json::from_str(include_str!("../.shinki/runtime.json")).unwrap();
+    assert_eq!(runtime["display_name"], DISPLAY_NAME);
+}

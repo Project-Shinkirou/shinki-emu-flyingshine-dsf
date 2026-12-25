@@ -1,2 +1,9 @@
 repo = "https://github.com/Project-Shinkirou/shinki-emu-flyingshine-dsf"
 plugin_id = "shinki.emu.flyingshine-dsf"
+
+[ohos]
+producer = "shinki-emu-core-flyingshine"
+library_package = "shinki-emu-core-flyingshine"
+
+[ohos.targets]
+aarch64-unknown-linux-ohos = { soname = "libshinki_emu_flyingshine.so", workflow = true }

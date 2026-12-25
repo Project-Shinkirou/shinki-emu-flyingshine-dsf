@@ -65,19 +65,22 @@ The artifact is `target/release/shinki_emu_flyingshine.dll` on Windows.
 It targets ShinkiEMU ABI v4 (`shinki.emu.native.c.v4`, CoreKit
 `e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922`).
 
-Build a local v2 package from a clean Git checkout:
+Run the producer with the target toolchain prepared by CoreKit. For example:
 
 ```sh
-python pack.py
+python .shinki/core-ci.py --target x86_64-pc-windows-msvc --mode standalone --out target/core-build-input
 ```
 
-The local package is `dist/shinki-emu-core-shinki-emu-flyingshine-dsf-0.1.0-windows-x86_64.zip`
-and records the current `HEAD` in `source-commit.txt`.
+The producer runs native tests when the host matches the target and writes the
+locked Cargo build log. CoreKit resolves the dependency and license closure,
+stages and verifies the packages, then publishes reviewed release tags.
 
-Official releases use CoreKit tag CI (`.github/workflows/ci.yml` and
-`.shinki/core-ci.py`): pushing a SemVer tag such as `0.1.0` runs the tests,
-builds and stages the Windows x64 package, and publishes the verified ZIP to
-the owner repository release. Import the ZIP in Manager, or run it directly:
+Standalone targets are Windows and Linux x64, macOS x64 and ARM64, and Android
+x64 and ARM64. iOS and OpenHarmony ARM64 use signed-host composition inputs
+and require separate assembly. These build targets do not establish device
+compatibility. Web needs a browser I/O and threading adapter.
+
+Import the ZIP in Manager, or run it directly:
 
 ```sh
 shinki-emu-headless run --core dist/*.zip --game-dir <game> \
