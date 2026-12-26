@@ -71,7 +71,31 @@ const ENCODING_FIELD: abi::ConfigField = abi::ConfigField {
 };
 const CONFIGURATION: [abi::ConfigField; 1] = [ENCODING_FIELD];
 
+const LOGICAL: abi::Extent = abi::Extent { width: render::WIDTH, height: render::HEIGHT };
+#[cfg(not(target_arch = "wasm32"))]
+const RENDER: abi::RenderExtentSupport = abi::RenderExtentSupport {
+    min: abi::Extent { width: 320, height: 240 },
+    max: abi::Extent { width: 4096, height: 4096 },
+    default: LOGICAL,
+    flags: abi::RENDER_PRESERVE_ASPECT,
+    reserved: 0,
+};
+
+fn surface_info(raster: abi::Extent) -> abi::SurfaceInfo {
+    abi::SurfaceInfo {
+        kind: abi::SURFACE_CPU,
+        pixel_format: abi::PIXEL_RGBA8,
+        color: abi::COLOR_SRGB,
+        alpha: abi::ALPHA_OPAQUE,
+        rows: abi::ROWS_TOP_DOWN,
+        logical: LOGICAL,
+        raster,
+        stride: u64::from(raster.width) * 4,
+    }
+}
+
 struct Session {
+    raster: abi::Extent,
     session_epoch: u64,
     output_epoch: u64,
     state: Arc<AtomicU32>,
@@ -126,6 +150,14 @@ unsafe extern "C" fn describe(output: *mut abi::Descriptor, error: *mut abi::Err
             family_id: FAMILY_ID,
             plugin_id: PLUGIN_ID,
             version: abi::Bytes::from_static(VERSION.as_bytes()),
+            #[cfg(not(target_arch = "wasm32"))]
+            behavior: Some(abi::behaviors!(
+                abi::CAP_CPU_SURFACE => 1,
+                abi::CAP_RENDER_EXTENT => 1,
+                abi::GPU_SCENE_SERVICE => 1,
+                abi::ASSET_UPSCALE_SERVICE => 1,
+            )),
+            #[cfg(target_arch = "wasm32")]
             behavior: Some(abi::behaviors!(abi::CAP_CPU_SURFACE => 1)),
             formats: FORMATS.as_ptr(),
             format_count: FORMATS.len(),
@@ -133,6 +165,9 @@ unsafe extern "C" fn describe(output: *mut abi::Descriptor, error: *mut abi::Err
             configuration_count: CONFIGURATION.len(),
             display_name: abi::Bytes::from_static(DISPLAY_NAME.as_bytes()),
             family_name: FAMILY_NAME,
+            #[cfg(not(target_arch = "wasm32"))]
+            render: RENDER,
+            #[cfg(target_arch = "wasm32")]
             render: abi::RenderExtentSupport::default(),
         };
         unsafe { output.write(descriptor) };
@@ -267,6 +302,16 @@ unsafe extern "C" fn open(
         {
             return Err((abi::INVALID_ARGUMENT, "FLYINGSHINE_OPEN", "invalid open request".into()));
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        let (gpu_host, requested) = {
+            RENDER.validate_request(true, request.render_extent)
+                .map_err(|s| (s, "FLYINGSHINE_RENDER", "invalid render extent".into()))?;
+            // SAFETY: open retains the session-scoped callbacks until close joins the VM worker.
+            let host = unsafe { shinki_emu_sdk::gpu_scene::GpuSceneHost::from_request(raw_request) }
+                .map_err(|s| (s, "FLYINGSHINE_GPU", "invalid GPU services".into()))?;
+            (host, request.render_extent)
+        };
+        #[cfg(target_arch = "wasm32")]
         if request.render_extent != abi::Extent::default() {
             return Err((abi::INVALID_ARGUMENT, "FLYINGSHINE_OPEN", "dynamic render extent is not supported".into()));
         }
@@ -298,32 +343,64 @@ unsafe extern "C" fn open(
         let input = Arc::new(InputState::new());
         let canvas = Arc::new(CanvasShared::new());
         let audio = AudioEngine::start(sink);
-        let mut runtime = vm::open_runtime(
-            &game_dir,
-            options.encoding.as_deref(),
-            audio,
-            Arc::clone(&input),
-            Arc::clone(&cancel),
-            Arc::clone(&canvas),
-        )
-        .map_err(|m| (abi::CORE_ERROR, "FLYINGSHINE_GAME_LOAD", m))?;
         let state = Arc::new(AtomicU32::new(abi::SESSION_RUNNING));
         let worker_state = Arc::clone(&state);
         let worker_cancel = Arc::clone(&cancel);
+        let worker_canvas = Arc::clone(&canvas);
+        let worker_input = Arc::clone(&input);
+        // A scene target must be created, used and destroyed on its owning worker.
+        // Announce the actual raster only after first presentation succeeds.
+        let (ready, opened) = std::sync::mpsc::sync_channel(1);
         let worker = std::thread::Builder::new()
             .name("flyingshine-vm".into())
             .spawn(move || {
-                let result = catch_unwind(AssertUnwindSafe(|| {
-                    vm::run_session(&mut runtime);
+                let result = catch_unwind(AssertUnwindSafe(|| -> Result<(), String> {
+                    #[cfg(not(target_arch = "wasm32"))]
+                    let drawing = render::Canvas::open(gpu_host, requested)?;
+                    #[cfg(target_arch = "wasm32")]
+                    let drawing = render::Canvas::new();
+                    let raster = drawing.raster();
+                    let mut runtime = vm::open_runtime(
+                        &game_dir,
+                        options.encoding.as_deref(),
+                        audio,
+                        worker_input,
+                        Arc::clone(&worker_cancel),
+                        Arc::clone(&worker_canvas),
+                        drawing,
+                    )?;
+                    if let Some(cause) = worker_canvas.failure.lock().unwrap().take() {
+                        return Err(cause);
+                    }
+                    if ready.send(Ok(raster)).is_ok() {
+                        vm::run_session(&mut runtime);
+                    }
+                    Ok(())
                 }));
-                if result.is_err() {
+                let failure = match result {
+                    Ok(Ok(())) => worker_canvas.failure.lock().unwrap().clone(),
+                    Ok(Err(cause)) => Some(cause),
+                    Err(_) => Some("VM worker panicked".to_owned()),
+                };
+                if let Some(message) = failure {
                     worker_state.store(abi::SESSION_FAILED, Ordering::Release);
-                } else if worker_cancel.load(Ordering::Acquire) {
+                    let _ = ready.send(Err(message));
+                } else {
                     worker_state.store(abi::SESSION_FINISHED, Ordering::Release);
                 }
             })
             .map_err(|e| (abi::CORE_ERROR, "FLYINGSHINE_WORKER", e.to_string()))?;
+        let raster = match opened.recv() {
+            Ok(Ok(raster)) => raster,
+            failed => {
+                let _ = worker.join();
+                let message = failed.ok().and_then(Result::err)
+                    .unwrap_or_else(|| "VM worker closed during open".into());
+                return Err((abi::CORE_ERROR, "FLYINGSHINE_GAME_LOAD", message));
+            }
+        };
         let session = Box::new(Session {
+            raster,
             session_epoch: request.session_epoch,
             output_epoch: 1,
             state,
@@ -339,25 +416,39 @@ unsafe extern "C" fn open(
                 session: Box::into_raw(session).cast(),
                 context_epoch: 1,
                 output_epoch: 1,
-                surface: abi::SurfaceInfo {
-                    kind: abi::SURFACE_CPU,
-                    pixel_format: abi::PIXEL_RGBA8,
-                    color: abi::COLOR_SRGB,
-                    alpha: abi::ALPHA_OPAQUE,
-                    rows: abi::ROWS_TOP_DOWN,
-                    logical: abi::Extent { width: vm::SCREEN_W as u32, height: vm::SCREEN_H as u32 },
-                    raster: abi::Extent { width: vm::SCREEN_W as u32, height: vm::SCREEN_H as u32 },
-                    stride: u64::from(vm::SCREEN_W as u32) * 4,
-                },
+                surface: surface_info(raster),
             });
         }
         Ok(())
     })
 }
 
-fn translate_input(event: &abi::InputEvent) -> Option<InputEvent> {
-    let x = event.x.round() as i32;
-    let y = event.y.round() as i32;
+// Manager sends coordinates in displayed raster pixels. Reject bars rather than
+// clamping a click onto a button at the logical stage boundary.
+fn stage_point(raster: abi::Extent, x: f64, y: f64) -> Option<(i32, i32)> {
+    use roukaku_media_core::Extent2D;
+    let mapping = shinki_emu_sdk::StageCanvas::new(
+        Extent2D::new(LOGICAL.width, LOGICAL.height),
+        Extent2D::new(raster.width, raster.height),
+    ).ok()?;
+    let point = [x as f32, y as f32];
+    if !mapping.contains_raster_point(point) {
+        return None;
+    }
+    let [x, y] = mapping.raster_to_logical_point(point).ok()?;
+    Some((x.floor() as i32, y.floor() as i32))
+}
+
+fn translate_input(event: &abi::InputEvent, raster: abi::Extent) -> Option<InputEvent> {
+    let (x, y) = if matches!(event.kind, abi::INPUT_POINTER_MOVE | abi::INPUT_POINTER_BUTTON | abi::INPUT_POINTER_CANCEL) {
+        let point = stage_point(raster, event.x, event.y);
+        if event.pressed != 0 && event.kind == abi::INPUT_POINTER_BUTTON && point.is_none() {
+            return None;
+        }
+        point.unwrap_or((-1, -1))
+    } else {
+        (0, 0)
+    };
     match event.kind {
         abi::INPUT_POINTER_MOVE => Some(InputEvent::Move { x, y }),
         abi::INPUT_POINTER_BUTTON | abi::INPUT_POINTER_CANCEL => {
@@ -394,7 +485,7 @@ unsafe extern "C" fn input(
         let events = unsafe { abi::borrowed_array(events, count, 256) }
             .map_err(|_| (abi::INVALID_ARGUMENT, "FLYINGSHINE_INPUT", "invalid input array".into()))?;
         for event in events {
-            if let Some(translated) = translate_input(event) {
+            if let Some(translated) = translate_input(event, session.raster) {
                 session.input.push(translated);
             }
         }
@@ -438,7 +529,8 @@ unsafe extern "C" fn state(
         let err = if state_value == abi::SESSION_FAILED {
             session.error.lock().unwrap().clone().unwrap_or_else(|| {
                 let mut e = abi::Error::default();
-                e.set("FLYINGSHINE_RUNTIME", "session failed");
+                let failure = session.canvas.failure.lock().unwrap_or_else(|e| e.into_inner());
+                e.set("FLYINGSHINE_RUNTIME", failure.as_deref().unwrap_or("session failed"));
                 e
             })
         } else {
@@ -469,16 +561,7 @@ unsafe extern "C" fn frame_extension(
         if output.is_null() {
             return Err((abi::INVALID_ARGUMENT, "FLYINGSHINE_FRAME", "null frame output".into()));
         }
-        let info = abi::SurfaceInfo {
-            kind: abi::SURFACE_CPU,
-            pixel_format: abi::PIXEL_RGBA8,
-            color: abi::COLOR_SRGB,
-            alpha: abi::ALPHA_OPAQUE,
-            rows: abi::ROWS_TOP_DOWN,
-            logical: abi::Extent { width: vm::SCREEN_W as u32, height: vm::SCREEN_H as u32 },
-            raster: abi::Extent { width: vm::SCREEN_W as u32, height: vm::SCREEN_H as u32 },
-            stride: u64::from(vm::SCREEN_W as u32) * 4,
-        };
+        let info = surface_info(session.raster);
         let mut surface = abi::FrameSurface {
             state: abi::FRAME_PENDING,
             reserved: 0,
@@ -620,4 +703,29 @@ fn published_core_name_matches_the_abi() {
     let runtime: serde_json::Value =
         serde_json::from_str(include_str!("../.shinki/runtime.json")).unwrap();
     assert_eq!(runtime["display_name"], DISPLAY_NAME);
+}
+
+#[test]
+fn pointer_tracks_content_viewport_at_4k() {
+    let raster = abi::Extent { width: 3840, height: 2160 };
+    assert_eq!(stage_point(raster, 1920., 1080.), Some((400, 300)));
+    assert_eq!(stage_point(raster, 480., 0.), Some((0, 0)));
+    assert_eq!(stage_point(raster, 3359., 2159.), Some((799, 599)));
+    assert_eq!(stage_point(raster, 479., 1080.), None);
+    assert_eq!(stage_point(raster, 3360., 1080.), None);
+    assert_eq!(stage_point(LOGICAL, 759., 579.), Some((759, 579)));
+}
+
+#[test]
+fn presentation_matches_native_abi() {
+    let mut descriptor = std::mem::MaybeUninit::uninit();
+    let mut error = abi::Error::default();
+    assert_eq!(unsafe { describe(descriptor.as_mut_ptr(), &mut error) }, abi::OK);
+    let descriptor = unsafe { descriptor.assume_init() };
+    unsafe { descriptor.validate() }.unwrap();
+    for name in [abi::CAP_RENDER_EXTENT, abi::GPU_SCENE_SERVICE, abi::ASSET_UPSCALE_SERVICE] {
+        assert_eq!(unsafe { descriptor.supports(name, 1) }.unwrap(), !cfg!(target_arch = "wasm32"));
+    }
+    assert!(descriptor.render.validate_request(true, abi::Extent { width: 5000, height: 4096 }).is_err());
+    surface_info(LOGICAL).validate().unwrap();
 }

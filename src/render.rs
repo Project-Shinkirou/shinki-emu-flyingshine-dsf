@@ -1,5 +1,7 @@
 //! 800x600 logical RGBA canvas, archive image blitting and CoreKit/roukaku-text
-//! glyph compositing (no GPU or system font dependency).
+//! glyph compositing. Native builds can record the same draws as a GPU scene.
+#[cfg(not(target_arch = "wasm32"))]
+mod gpu;
 use roukaku_core::Hash256;
 use roukaku_media_core::GlyphBitmapFormat;
 use roukaku_text::{
@@ -8,7 +10,7 @@ use roukaku_text::{
 };
 use shinki_emu_sdk::TextScene;
 use std::collections::HashMap;
-use std::sync::{LazyLock, Mutex};
+use std::sync::{Arc, LazyLock, Mutex};
 
 pub const WIDTH: u32 = 800;
 pub const HEIGHT: u32 = 600;
@@ -17,7 +19,7 @@ const FONT_BYTES: &[u8] = include_bytes!("../Resources/NotoSansSC-Variable.ttf")
 
 pub type RgbaImage = image::RgbaImage;
 
-static TEXT_SCENE: LazyLock<Option<Mutex<TextScene>>> = LazyLock::new(|| {
+fn make_text_scene() -> Option<TextScene> {
     let font = PackagedFont {
         asset_id: "asset:/font/flyingshine/noto-sans-sc".into(),
         family: FONT_FAMILY.into(),
@@ -40,16 +42,20 @@ static TEXT_SCENE: LazyLock<Option<Mutex<TextScene>>> = LazyLock::new(|| {
         TextLayoutConfig::production_defaults(),
     )
     .ok()?;
-    Some(Mutex::new(TextScene::new(provider)))
-});
+    Some(TextScene::new(provider))
+}
+
+static TEXT_SCENE: LazyLock<Option<Mutex<TextScene>>> =
+    LazyLock::new(|| make_text_scene().map(Mutex::new));
 
 fn text_scene() -> Option<&'static Mutex<TextScene>> {
     TEXT_SCENE.as_ref()
 }
 
-#[derive(Clone)]
 pub struct Canvas {
     pub pixels: Vec<u8>,
+    #[cfg(not(target_arch = "wasm32"))]
+    scene: Option<gpu::Presentation>,
 }
 
 impl Canvas {
@@ -58,10 +64,73 @@ impl Canvas {
         for px in pixels.chunks_exact_mut(4) {
             px[3] = 255;
         }
-        Self { pixels }
+        Self {
+            pixels,
+            #[cfg(not(target_arch = "wasm32"))]
+            scene: None,
+        }
+    }
+
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn open(
+        host: Option<shinki_emu_sdk::gpu_scene::GpuSceneHost>,
+        requested: shinki_emu_abi::Extent,
+    ) -> Result<Self, String> {
+        Ok(match gpu::Presentation::open(host, requested)? {
+            Some(scene) => Self {
+                pixels: Vec::new(),
+                scene: Some(scene),
+            },
+            None => Self::new(),
+        })
+    }
+
+    pub fn raster(&self) -> shinki_emu_abi::Extent {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &self.scene {
+            return scene.raster();
+        }
+        crate::LOGICAL
+    }
+
+    pub fn present(&mut self) -> Result<Option<Vec<u8>>, String> {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            return scene.submit();
+        }
+        Ok(Some(self.pixels.clone()))
+    }
+
+    pub fn movie(&mut self, frame: RgbaImage) {
+        self.fill(0, 0, 0);
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            let (w, h) = frame.dimensions();
+            scene.transient(frame.into_raw(), w, h, 1.0);
+            return;
+        }
+        self.blit_fit(&Arc::new(frame), 0, 0, WIDTH as i32, HEIGHT as i32, 1.0);
+    }
+
+    pub fn flash(&mut self, frame: &[u8]) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.transient(frame.to_vec(), WIDTH, HEIGHT, 0.5);
+            return;
+        }
+        for (dst, src) in self.pixels.chunks_exact_mut(4).zip(frame.chunks_exact(4)) {
+            for c in 0..3 {
+                dst[c] = ((u16::from(dst[c]) + u16::from(src[c])) / 2) as u8;
+            }
+        }
     }
 
     pub fn fill(&mut self, r: u8, g: u8, b: u8) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.clear([r, g, b, 255]);
+            return;
+        }
         for px in self.pixels.chunks_exact_mut(4) {
             px[0] = r;
             px[1] = g;
@@ -75,6 +144,11 @@ impl Canvas {
         let y0 = y.max(0) as u32;
         let x1 = (x + w).clamp(0, WIDTH as i32) as u32;
         let y1 = (y + h).clamp(0, HEIGHT as i32) as u32;
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.rect(x0, y0, x1.saturating_sub(x0), y1.saturating_sub(y0), rgba);
+            return;
+        }
         for py in y0..y1 {
             for px in x0..x1 {
                 let i = ((py * WIDTH + px) * 4) as usize;
@@ -83,11 +157,20 @@ impl Canvas {
         }
     }
 
-    pub fn blit(&mut self, image: &RgbaImage, x: i32, y: i32, opacity: f32) {
+    pub fn blit(&mut self, image: &Arc<RgbaImage>, x: i32, y: i32, opacity: f32) {
         if opacity <= 0.0 {
             return;
         }
         let opacity = opacity.min(1.0);
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.image(
+                image,
+                roukaku_media_core::RectI::new(x, y, image.width(), image.height()),
+                opacity,
+            );
+            return;
+        }
         let (iw, ih) = (image.width() as i32, image.height() as i32);
         let x0 = x.max(0);
         let y0 = y.max(0);
@@ -107,8 +190,25 @@ impl Canvas {
         }
     }
 
-    pub fn blit_fit(&mut self, image: &RgbaImage, x: i32, y: i32, w: i32, h: i32, opacity: f32) {
+    pub fn blit_fit(
+        &mut self,
+        image: &Arc<RgbaImage>,
+        x: i32,
+        y: i32,
+        w: i32,
+        h: i32,
+        opacity: f32,
+    ) {
         if opacity <= 0.0 || w <= 0 || h <= 0 {
+            return;
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.image(
+                image,
+                roukaku_media_core::RectI::new(x, y, w as u32, h as u32),
+                opacity.min(1.0),
+            );
             return;
         }
         let src_w = image.width() as f32;
@@ -140,6 +240,11 @@ impl Canvas {
         if a <= 0.0 {
             return;
         }
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            scene.rect(0, 0, WIDTH, HEIGHT, [0, 0, 0, (a * 255.0).round() as u8]);
+            return;
+        }
         for px in self.pixels.chunks_exact_mut(4) {
             px[0] = (px[0] as f32 * (1.0 - a)) as u8;
             px[1] = (px[1] as f32 * (1.0 - a)) as u8;
@@ -163,36 +268,13 @@ impl Canvas {
         if text.is_empty() {
             return (0.0, line_height);
         }
+        let request = text_request(text, x, y, max_width, font_size, line_height);
+        #[cfg(not(target_arch = "wasm32"))]
+        if let Some(scene) = &mut self.scene {
+            return scene.text(request, x, y, color, shadow);
+        }
         let Some(scene) = text_scene() else {
             return (0.0, 0.0);
-        };
-        let request = TextLayoutRequest {
-            key: format!(
-                "fs:{}:{x}:{y}:{max_width}:{font_size}:{line_height}:{}",
-                text.len(),
-                fnv1a(text.as_bytes())
-            ),
-            runs: vec![TextRun {
-                text: text.to_owned(),
-                language: "zh-Hans".into(),
-                script: Some("Hani".into()),
-                direction: TextDirection::LeftToRight,
-                ruby: Vec::new(),
-                voice: None,
-            }],
-            constraint: LayoutConstraint {
-                rendering_preset: Default::default(),
-                raster_scale: 1.0,
-                max_width,
-                max_height: None,
-                max_lines: None,
-                font_size,
-                line_height,
-                wrap: WrapPolicy::Glyph,
-                overflow: OverflowPolicy::Visible,
-            },
-            font_families: vec![FONT_FAMILY.into()],
-            features: Vec::new(),
         };
         let layout = {
             let guard = scene.lock().unwrap_or_else(|e| e.into_inner());
@@ -257,7 +339,44 @@ impl Canvas {
         }
         (layout.width, layout.height)
     }
+}
 
+fn text_request(
+    text: &str,
+    x: i32,
+    y: i32,
+    max_width: f32,
+    font_size: f32,
+    line_height: f32,
+) -> TextLayoutRequest {
+    TextLayoutRequest {
+        key: format!(
+            "fs:{}:{x}:{y}:{max_width}:{font_size}:{line_height}:{}",
+            text.len(),
+            fnv1a(text.as_bytes())
+        ),
+        runs: vec![TextRun {
+            text: text.to_owned(),
+            language: "zh-Hans".into(),
+            script: Some("Hani".into()),
+            direction: TextDirection::LeftToRight,
+            ruby: Vec::new(),
+            voice: None,
+        }],
+        constraint: LayoutConstraint {
+            rendering_preset: Default::default(),
+            raster_scale: 1.0,
+            max_width,
+            max_height: None,
+            max_lines: None,
+            font_size,
+            line_height,
+            wrap: WrapPolicy::Glyph,
+            overflow: OverflowPolicy::Visible,
+        },
+        font_families: vec![FONT_FAMILY.into()],
+        features: Vec::new(),
+    }
 }
 
 fn fnv1a(bytes: &[u8]) -> u64 {
@@ -293,4 +412,3 @@ fn blend(dst: &mut [u8], src: [u8; 4]) {
     }
     dst[3] = out_a as u8;
 }
-

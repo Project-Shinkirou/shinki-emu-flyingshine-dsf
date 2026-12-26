@@ -25,6 +25,13 @@ CG/voice/BGM indices and menu state are read from the release files.
   `1` is full-screen text over the `xalpha00` dim overlay, and `2` is
   full-screen text without an overlay; missing assets fall back to drawn
   panels. Line height and text offsets follow the engine's 800x600 layout.
+- **Presentation**: Native builds can submit ordered GPU scenes to Manager.
+  The stage retains 800×600 logical coordinates and a 4:3 content viewport.
+  Requested raster sizes range from 320×240 to 4096×4096. Immutable sprites
+  can use Manager's optional asset upscaler. Glyphs are rasterized at the
+  viewport density; movie frames and flash snapshots bypass asset upscaling.
+  The original software canvas remains available without GPU services and on
+  the Web. See [presentation coverage](docs/coverage/presentation.md).
 - **Audio**: Ogg Vorbis decoded with CoreKit's `decode_audio`, mixed as 48 kHz
   stereo f32 on the core's single audio thread and written through the host
   `shinki.emu.audio_output` service. DSF archives mask the first Ogg page's

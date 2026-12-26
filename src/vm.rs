@@ -70,6 +70,7 @@ pub struct PublishedFrame {
 
 pub struct CanvasShared {
     pub output: Mutex<Option<PublishedFrame>>,
+    pub failure: Mutex<Option<String>>,
     pub generation: std::sync::atomic::AtomicU64,
 }
 
@@ -77,11 +78,12 @@ impl CanvasShared {
     pub fn new() -> Self {
         Self {
             output: Mutex::new(None),
+            failure: Mutex::new(None),
             generation: std::sync::atomic::AtomicU64::new(0),
         }
     }
 
-    pub fn publish(&self, canvas: &Canvas) {
+    pub fn publish(&self, pixels: Vec<u8>) {
         let generation = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -90,7 +92,7 @@ impl CanvasShared {
         let frame = PublishedFrame {
             generation,
             timestamp_ns: now,
-            pixels: Arc::new(canvas.pixels.clone()),
+            pixels: Arc::new(pixels),
         };
         *self.output.lock().unwrap() = Some(frame);
     }
@@ -654,6 +656,7 @@ impl Runtime {
         input: Arc<InputState>,
         cancel: Arc<AtomicBool>,
         canvas_shared: Arc<CanvasShared>,
+        canvas: Canvas,
     ) -> Result<Self, String> {
         let data = GameData::load(game_dir, encoding)?;
         let profile_path = game_dir.join(".shinki").join("flyingshine").join("profile.json");
@@ -691,7 +694,7 @@ impl Runtime {
             current_file: None,
             pc: 0,
             mode: Mode::Title,
-            canvas: Canvas::new(),
+            canvas,
             canvas_shared,
             layers: std::array::from_fn(|_| Layer::new()),
             bg_color: [0, 0, 0],
@@ -805,8 +808,14 @@ impl Runtime {
     }
 
     fn publish(&mut self) {
-        let canvas = self.canvas.clone();
-        self.canvas_shared.publish(&canvas);
+        match self.canvas.present() {
+            Ok(Some(pixels)) => self.canvas_shared.publish(pixels),
+            Ok(None) => {} // The GPU host owns the submitted scene.
+            Err(message) => {
+                *self.canvas_shared.failure.lock().unwrap() = Some(message);
+                self.shared_cancel.store(true, Ordering::Release);
+            }
+        }
     }
 
     fn cancelled(&self) -> bool {
@@ -1418,9 +1427,7 @@ impl Runtime {
                             px[3] = 255;
                         }
                         if let Some(img) = image::RgbaImage::from_raw(w, h, rgba) {
-                            let mut canvas = Canvas::new();
-                            canvas.blit_fit(&img, 0, 0, SCREEN_W, SCREEN_H, 1.0);
-                            self.canvas = canvas;
+                            self.canvas.movie(img);
                             self.publish();
                         }
                     }
@@ -1807,12 +1814,7 @@ impl Runtime {
                     2 => {
                         if let Some(frame) = self.al_frames.get((t * effect.frames as f32) as usize % effect.frames.max(1)) {
                             // Overlay the recorded flash frame for an instant.
-                            let fcanvas = Canvas { pixels: frame.clone() };
-                            for (dst, src) in self.canvas.pixels.chunks_exact_mut(4).zip(fcanvas.pixels.chunks_exact(4)) {
-                                for c in 0..3 {
-                                    dst[c] = ((u16::from(dst[c]) + u16::from(src[c])) / 2) as u8;
-                                }
-                            }
+                            self.canvas.flash(frame);
                         }
                     }
                     _ => {}
@@ -1972,7 +1974,7 @@ impl Runtime {
                 if let Some(img) = self.load_image(&entry.image) {
                     let thumb =
                         image::imageops::resize(&*img, 112, 63, image::imageops::FilterType::Triangle);
-                    self.canvas.blit(&thumb, x, y, 1.0);
+                    self.canvas.blit(&Arc::new(thumb), x, y, 1.0);
                 } else {
                     self.canvas.fill_rect(x, y, 112, 63, [38, 34, 34, 235]);
                 }
@@ -3363,6 +3365,7 @@ pub(crate) fn open_runtime(
     input: Arc<InputState>,
     cancel: Arc<AtomicBool>,
     canvas_shared: Arc<CanvasShared>,
+    canvas: Canvas,
 ) -> Result<Runtime, String> {
-    Runtime::open(game_dir, encoding, audio, input, cancel, canvas_shared)
+    Runtime::open(game_dir, encoding, audio, input, cancel, canvas_shared, canvas)
 }
