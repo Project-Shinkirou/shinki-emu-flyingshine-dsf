@@ -2429,7 +2429,7 @@ dependencies = [
 [[package]]
 name = "roukaku-asset"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "camino",
  "roukaku-core",
@@ -2443,7 +2443,7 @@ dependencies = [
 [[package]]
 name = "roukaku-byte-source"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "roukaku-core",
  "schemars",
@@ -2455,7 +2455,7 @@ dependencies = [
 [[package]]
 name = "roukaku-core"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "blake3",
  "hex",
@@ -2472,7 +2472,7 @@ dependencies = [
 [[package]]
 name = "roukaku-media"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "image",
  "js-sys",
@@ -2500,7 +2500,7 @@ dependencies = [
 [[package]]
 name = "roukaku-media-core"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "roukaku-byte-source",
  "roukaku-core",
@@ -2513,7 +2513,7 @@ dependencies = [
 [[package]]
 name = "roukaku-observability"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "file-rotate",
  "libc",
@@ -2533,9 +2533,10 @@ dependencies = [
 [[package]]
 name = "roukaku-package"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "aes-gcm-siv",
+ "getrandom 0.4.4",
  "hkdf",
  "postcard",
  "roukaku-asset",
@@ -2557,7 +2558,7 @@ dependencies = [
 [[package]]
 name = "roukaku-platform"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "objc2",
  "objc2-avf-audio",
@@ -2574,12 +2575,13 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+ "web-time",
 ]
 
 [[package]]
 name = "roukaku-platform-common"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "base16ct",
  "directories",
@@ -2605,7 +2607,7 @@ dependencies = [
 [[package]]
 name = "roukaku-plugin-abi"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "roukaku-core",
  "schemars",
@@ -2616,7 +2618,7 @@ dependencies = [
 [[package]]
 name = "roukaku-property-derive"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -2626,7 +2628,7 @@ dependencies = [
 [[package]]
 name = "roukaku-target"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "roukaku-core",
  "schemars",
@@ -2639,7 +2641,7 @@ dependencies = [
 [[package]]
 name = "roukaku-text"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "cosmic-text",
  "roukaku-core",
@@ -2654,7 +2656,7 @@ dependencies = [
 [[package]]
 name = "roukaku-ui-core"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "postcard",
  "roukaku-core",
@@ -2666,7 +2668,7 @@ dependencies = [
 [[package]]
 name = "roukaku-worker-budget"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=4dcf89ad63e3fe5d851d56c9e072863fefc8def4#4dcf89ad63e3fe5d851d56c9e072863fefc8def4"
+source = "git+https://github.com/Project-Shinkirou/RoukakuEngine?rev=0ab1e4b5dbee880bc13bc37de6c20844b2688534#0ab1e4b5dbee880bc13bc37de6c20844b2688534"
 dependencies = [
  "tokio",
 ]
@@ -3021,7 +3023,7 @@ dependencies = [
 [[package]]
 name = "shinki-emu-abi"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922#e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922"
+source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=91fd68a72d7d2c2f30826a986572f6d21a23a401#91fd68a72d7d2c2f30826a986572f6d21a23a401"
 
 [[package]]
 name = "shinki-emu-core-flyingshine"
@@ -3043,15 +3045,23 @@ dependencies = [
 [[package]]
 name = "shinki-emu-input"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922#e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922"
+source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=91fd68a72d7d2c2f30826a986572f6d21a23a401#91fd68a72d7d2c2f30826a986572f6d21a23a401"
 dependencies = [
  "shinki-emu-abi",
 ]
 
 [[package]]
+name = "shinki-emu-resources"
+version = "0.1.0"
+source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=91fd68a72d7d2c2f30826a986572f6d21a23a401#91fd68a72d7d2c2f30826a986572f6d21a23a401"
+dependencies = [
+ "lru",
+]
+
+[[package]]
 name = "shinki-emu-sdk"
 version = "0.1.0"
-source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922#e1de471b7ae6c54a6c1e7fe1b9f1f27cec92d922"
+source = "git+https://github.com/Project-Shinkirou/ShinkiEMU-CoreKit?rev=91fd68a72d7d2c2f30826a986572f6d21a23a401#91fd68a72d7d2c2f30826a986572f6d21a23a401"
 dependencies = [
  "cc",
  "image",
@@ -3073,6 +3083,7 @@ dependencies = [
  "serde_json",
  "shinki-emu-abi",
  "shinki-emu-input",
+ "shinki-emu-resources",
  "symphonia",
  "tempfile",
  "thiserror",

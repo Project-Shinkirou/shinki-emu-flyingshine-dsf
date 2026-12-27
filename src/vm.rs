@@ -83,7 +83,7 @@ impl CanvasShared {
         }
     }
 
-    pub fn publish(&self, pixels: Vec<u8>) {
+    pub fn publish(&self, pixels: Arc<Vec<u8>>) -> Option<Arc<Vec<u8>>> {
         let generation = self.generation.fetch_add(1, Ordering::AcqRel) + 1;
         let now = SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -92,9 +92,9 @@ impl CanvasShared {
         let frame = PublishedFrame {
             generation,
             timestamp_ns: now,
-            pixels: Arc::new(pixels),
+            pixels,
         };
-        *self.output.lock().unwrap() = Some(frame);
+        self.output.lock().unwrap().replace(frame).map(|old| old.pixels)
     }
 }
 
@@ -611,7 +611,7 @@ pub(crate) struct Runtime {
     voice_page_active: bool,
     wait_kind: Option<TextWaitKind>,
     pending_movie: Option<String>,
-    al_frames: Vec<Vec<u8>>,
+    al_frames: Vec<Arc<Vec<u8>>>,
     effect: Option<Effect>,
     bgm_name: Option<String>,
     audio: AudioEngine,
@@ -809,7 +809,11 @@ impl Runtime {
 
     fn publish(&mut self) {
         match self.canvas.present() {
-            Ok(Some(pixels)) => self.canvas_shared.publish(pixels),
+            Ok(Some(pixels)) => {
+                if let Some(old) = self.canvas_shared.publish(pixels) {
+                    self.canvas.recycle(old);
+                }
+            }
             Ok(None) => {} // The GPU host owns the submitted scene.
             Err(message) => {
                 *self.canvas_shared.failure.lock().unwrap() = Some(message);

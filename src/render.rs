@@ -53,7 +53,8 @@ fn text_scene() -> Option<&'static Mutex<TextScene>> {
 }
 
 pub struct Canvas {
-    pub pixels: Vec<u8>,
+    pub pixels: Arc<Vec<u8>>,
+    spare: Option<Arc<Vec<u8>>>,
     #[cfg(not(target_arch = "wasm32"))]
     scene: Option<gpu::Presentation>,
 }
@@ -65,7 +66,8 @@ impl Canvas {
             px[3] = 255;
         }
         Self {
-            pixels,
+            pixels: Arc::new(pixels),
+            spare: None,
             #[cfg(not(target_arch = "wasm32"))]
             scene: None,
         }
@@ -78,7 +80,8 @@ impl Canvas {
     ) -> Result<Self, String> {
         Ok(match gpu::Presentation::open(host, requested)? {
             Some(scene) => Self {
-                pixels: Vec::new(),
+                pixels: Arc::default(),
+                spare: None,
                 scene: Some(scene),
             },
             None => Self::new(),
@@ -93,12 +96,23 @@ impl Canvas {
         crate::LOGICAL
     }
 
-    pub fn present(&mut self) -> Result<Option<Vec<u8>>, String> {
+    pub fn present(&mut self) -> Result<Option<Arc<Vec<u8>>>, String> {
         #[cfg(not(target_arch = "wasm32"))]
         if let Some(scene) = &mut self.scene {
-            return scene.submit();
+            return scene.submit().map(|frame| frame.map(Arc::new));
         }
         Ok(Some(self.pixels.clone()))
+    }
+
+    // Only recycle a CPU frame after its last host lease ends.
+    pub fn recycle(&mut self, mut old: Arc<Vec<u8>>) {
+        #[cfg(not(target_arch = "wasm32"))]
+        if self.scene.is_some() {
+            return;
+        }
+        if Arc::get_mut(&mut old).is_some() {
+            self.spare = Some(old);
+        }
     }
 
     pub fn movie(&mut self, frame: RgbaImage) {
@@ -118,7 +132,7 @@ impl Canvas {
             scene.transient(frame.to_vec(), WIDTH, HEIGHT, 0.5);
             return;
         }
-        for (dst, src) in self.pixels.chunks_exact_mut(4).zip(frame.chunks_exact(4)) {
+        for (dst, src) in Arc::make_mut(&mut self.pixels).chunks_exact_mut(4).zip(frame.chunks_exact(4)) {
             for c in 0..3 {
                 dst[c] = ((u16::from(dst[c]) + u16::from(src[c])) / 2) as u8;
             }
@@ -131,7 +145,13 @@ impl Canvas {
             scene.clear([r, g, b, 255]);
             return;
         }
-        for px in self.pixels.chunks_exact_mut(4) {
+        // A full clear overwrites every pixel. Never clone the previous image.
+        if Arc::get_mut(&mut self.pixels).is_none() {
+            self.pixels = self.spare.take().unwrap_or_else(|| {
+                Arc::new(vec![0; (WIDTH * HEIGHT * 4) as usize])
+            });
+        }
+        for px in Arc::make_mut(&mut self.pixels).chunks_exact_mut(4) {
             px[0] = r;
             px[1] = g;
             px[2] = b;
@@ -149,10 +169,11 @@ impl Canvas {
             scene.rect(x0, y0, x1.saturating_sub(x0), y1.saturating_sub(y0), rgba);
             return;
         }
+        let pixels = Arc::make_mut(&mut self.pixels);
         for py in y0..y1 {
             for px in x0..x1 {
                 let i = ((py * WIDTH + px) * 4) as usize;
-                blend(&mut self.pixels[i..i + 4], rgba);
+                blend(&mut pixels[i..i + 4], rgba);
             }
         }
     }
@@ -176,6 +197,7 @@ impl Canvas {
         let y0 = y.max(0);
         let x1 = (x + iw).min(WIDTH as i32);
         let y1 = (y + ih).min(HEIGHT as i32);
+        let pixels = Arc::make_mut(&mut self.pixels);
         for py in y0..y1 {
             for px in x0..x1 {
                 let src = (((py - y) as u32 * iw as u32 + (px - x) as u32) * 4) as usize;
@@ -185,7 +207,7 @@ impl Canvas {
                 }
                 let a = (sp[3] as f32 * opacity) as u8;
                 let dst = ((py as u32 * WIDTH + px as u32) * 4) as usize;
-                blend(&mut self.pixels[dst..dst + 4], [sp[0], sp[1], sp[2], a]);
+                blend(&mut pixels[dst..dst + 4], [sp[0], sp[1], sp[2], a]);
             }
         }
     }
@@ -217,6 +239,7 @@ impl Canvas {
         let y0 = y.max(0);
         let x1 = (x + w).min(WIDTH as i32);
         let y1 = (y + h).min(HEIGHT as i32);
+        let pixels = Arc::make_mut(&mut self.pixels);
         for py in y0..y1 {
             let sy = (((py - y) as f32 + 0.5) * src_h / h as f32).floor() as u32;
             let sy = sy.min(image.height() - 1);
@@ -230,7 +253,7 @@ impl Canvas {
                 }
                 let a = (sp[3] as f32 * opacity) as u8;
                 let dst = ((py as u32 * WIDTH + px as u32) * 4) as usize;
-                blend(&mut self.pixels[dst..dst + 4], [sp[0], sp[1], sp[2], a]);
+                blend(&mut pixels[dst..dst + 4], [sp[0], sp[1], sp[2], a]);
             }
         }
     }
@@ -245,7 +268,7 @@ impl Canvas {
             scene.rect(0, 0, WIDTH, HEIGHT, [0, 0, 0, (a * 255.0).round() as u8]);
             return;
         }
-        for px in self.pixels.chunks_exact_mut(4) {
+        for px in Arc::make_mut(&mut self.pixels).chunks_exact_mut(4) {
             px[0] = (px[0] as f32 * (1.0 - a)) as u8;
             px[1] = (px[1] as f32 * (1.0 - a)) as u8;
             px[2] = (px[2] as f32 * (1.0 - a)) as u8;
@@ -293,6 +316,7 @@ impl Canvas {
         } else {
             &[(color, 0, 0)]
         };
+        let pixels = Arc::make_mut(&mut self.pixels);
         for (pass_color, ox, oy) in passes {
             for run in &layout.shaped_runs {
                 for glyph in &run.glyphs {
@@ -328,7 +352,7 @@ impl Canvas {
                                 let alpha = (u16::from(a) * u16::from(pass_color[3]) / 255) as u8;
                                 let di = ((dy as u32 * WIDTH + dx as u32) * 4) as usize;
                                 blend(
-                                    &mut self.pixels[di..di + 4],
+                                    &mut pixels[di..di + 4],
                                     [pass_color[0], pass_color[1], pass_color[2], alpha],
                                 );
                             }
@@ -411,4 +435,29 @@ fn blend(dst: &mut [u8], src: [u8; 4]) {
         dst[c] = ((s + d) / out_a) as u8;
     }
     dst[3] = out_a as u8;
+}
+
+#[test]
+fn cpu_publication_shares_until_modified_and_reuses_unleased_frames() {
+    let mut canvas = Canvas::new();
+    canvas.fill(10, 20, 30);
+    let first = canvas.present().unwrap().unwrap();
+    assert!(Arc::ptr_eq(&first, &canvas.pixels));
+    let retained = first.clone();
+    canvas.fill_rect(0, 0, 1, 1, [255, 0, 0, 255]);
+    assert_eq!(&retained[..4], &[10, 20, 30, 255]);
+    assert_eq!(&canvas.pixels[4..8], &[10, 20, 30, 255]);
+    assert_ne!(&canvas.pixels[..4], &retained[..4]);
+    canvas.recycle(first);
+    assert!(canvas.spare.is_none());
+    let second = canvas.present().unwrap().unwrap();
+    canvas.fill(7, 8, 9);
+    let third = canvas.present().unwrap().unwrap();
+    let spare_ptr = second.as_ptr();
+    canvas.recycle(second);
+    canvas.fill(3, 4, 5);
+    assert_eq!(canvas.pixels.as_ptr(), spare_ptr);
+    assert_eq!(&retained[..4], &[10, 20, 30, 255]);
+    assert_eq!(&third[..4], &[7, 8, 9, 255]);
+    assert!(canvas.pixels.chunks_exact(4).all(|px| px == [3, 4, 5, 255]));
 }
