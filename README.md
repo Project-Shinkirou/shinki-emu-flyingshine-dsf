@@ -70,7 +70,7 @@ cargo build --release
 
 The artifact is `target/release/shinki_emu_flyingshine.dll` on Windows.
 It targets ShinkiEMU ABI v4 (`shinki.emu.native.c.v4`, CoreKit
-`91fd68a72d7d2c2f30826a986572f6d21a23a401`).
+`df6b96652c9a7f23f2545df878a3d6420396ad05`).
 
 Run the producer with the target toolchain prepared by CoreKit. For example:
 

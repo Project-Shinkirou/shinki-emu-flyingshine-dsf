@@ -104,7 +104,7 @@ fn repair_ogg(bytes: &[u8]) -> Option<Vec<u8>> {
     }
 }
 
-fn decode_ogg(bytes: &[u8], max_seconds: u32, stop: &AtomicBool) -> Option<(u32, Vec<f32>)> {
+pub(crate) fn decode_ogg(bytes: &[u8], max_seconds: u32, stop: &AtomicBool) -> Option<(u32, Vec<f32>)> {
     let max_frames = 48_000usize.saturating_mul(max_seconds as usize);
     let repaired = repair_ogg(bytes);
     let source = repaired.as_deref().unwrap_or(bytes);

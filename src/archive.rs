@@ -9,6 +9,8 @@
 //! Each 0x30-byte index entry is name[0x24], a big-endian mask, stored offset
 //! and stored size. Actual offset/size are each stored value minus mask.
 //! PackPlus payload bytes are XORed with the fixed key 0x0a.
+pub(crate) mod vfs;
+
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
@@ -22,13 +24,13 @@ struct Entry {
     xor: bool,
 }
 
-enum Source {
-    File { file: Mutex<File>, len: usize },
+enum Source<F> {
+    File { file: Mutex<F>, len: usize },
     Empty,
 }
 
-pub struct PdArchive {
-    source: Source,
+pub struct PdArchive<F = File> {
+    source: Source<F>,
     entries: BTreeMap<String, Entry>,
     display_names: Vec<String>,
 }
@@ -100,14 +102,20 @@ impl PdArchive {
         Self::open_in_dir(dir, name).unwrap_or_else(|_| Self::empty())
     }
     pub fn open(path: &Path) -> Result<Self, String> {
-        let mut file = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
+        let file = File::open(path).map_err(|e| format!("open {}: {e}", path.display()))?;
         let len = file
             .metadata()
             .map_err(|e| format!("metadata {}: {e}", path.display()))?
-            .len() as usize;
+            .len();
+        Self::from_reader(file, len).map_err(|e| format!("read {}: {e}", path.display()))
+    }
+}
+
+impl<F: Read + Seek> PdArchive<F> {
+    fn from_reader(mut file: F, length: u64) -> Result<Self, String> {
+        let len = usize::try_from(length).map_err(|_| "pack length overflow")?;
         let mut header = [0u8; 0x34];
-        file.read_exact(&mut header)
-            .map_err(|e| format!("read {}: {e}", path.display()))?;
+        file.read_exact(&mut header).map_err(|e| e.to_string())?;
         let (xor, count, index) = parse_header(&header, len)?;
         let index_bytes = count.checked_mul(0x30).ok_or("index overflow")?;
         if index.checked_add(index_bytes).is_none_or(|e| e > len) {
@@ -169,25 +177,33 @@ impl PdArchive {
     }
 
     fn read_entry(&self, e: &Entry) -> Option<Vec<u8>> {
+        let mut out = vec![0u8; e.size];
+        self.read_into(e, 0, &mut out)?;
+        Some(out)
+    }
+
+    fn read_into(&self, e: &Entry, offset: usize, out: &mut [u8]) -> Option<()> {
         let Source::File { file, len } = &self.source else {
             return None;
         };
         if e.offset.checked_add(e.size)? > *len {
             return None;
         }
-        let mut out = vec![0u8; e.size];
+        if offset.checked_add(out.len())? > e.size {
+            return None;
+        }
         {
             let mut f = file.lock().ok()?;
-            f.seek(SeekFrom::Start(e.offset as u64)).ok()?;
-            f.read_exact(&mut out).ok()?;
+            f.seek(SeekFrom::Start((e.offset + offset) as u64)).ok()?;
+            f.read_exact(out).ok()?;
         }
         if e.xor {
             // PackPlus encrypts the payload with the fixed header key 0x0a.
-            for b in &mut out {
+            for b in out {
                 *b ^= 0x0a;
             }
         }
-        Some(out)
+        Some(())
     }
 
     pub fn get_bytes(&self, name: &str) -> Option<Vec<u8>> {
