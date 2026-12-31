@@ -107,6 +107,7 @@ jobs:
       plugin-id: shinki.emu.flyingshine-dsf
       producer: shinki-emu-core-flyingshine
       library-package: shinki-emu-core-flyingshine
+      about-config: .shinki/about.toml
       version: ${{ needs.plan.outputs.version || format('0.1.0-ci.{0}', github.run_number) }}
       upload: ${{ needs.plan.outputs.upload == 'true' }}
       timeout-minutes: 120
